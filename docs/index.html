@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>रियाज़</title>
+<meta name="description" content="गाना खोजो, सुनो, और बोल के साथ एक-एक हिस्से का रियाज़ करो.">
+<meta name="theme-color" content="#ffb300">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sun:light-dark(#ffb300,#4a0f33);--on-sun:light-dark(#3b0a2a,#ffe2a0);--bg:light-dark(#fff,#1f0716);--ink:light-dark(#2b0a20,#fbeaf1);--soft:light-dark(#6f4a62,#c9a5b8);--line:light-dark(#ecdde5,#47213a);--rani:light-dark(#b3123f,#ff6b93);--on-rani:light-dark(#fff,#2b0a20);--now:light-dark(#ffeab8,#5a1a40)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Noto Sans Devanagari",sans-serif;font-weight:800;line-height:1.15;margin:0}
+.w{max-width:1120px;margin:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;padding:4px 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--rani);outline-offset:2px}
+.main{background:var(--rani);color:var(--on-rani);border-color:transparent;font-weight:600}
+header{background:var(--sun);color:var(--on-sun);padding-top:env(safe-area-inset-top)}
+header .w{position:relative;padding-block:14px}
+#home{border:0;padding:0;display:flex;align-items:center;gap:10px;font:800 28px/1 "Baloo 2","Noto Sans Devanagari",sans-serif}#home img{width:40px}
+.tag{display:none}.start .tag{display:block;margin:26px 0 18px;font-size:clamp(32px,6vw,52px);max-width:12em}
+.start header .w{padding-bottom:44px}
+form{display:flex;gap:8px;margin-top:12px;max-width:720px;background:var(--bg);color:var(--ink);border-radius:16px;padding:6px}
+form input{flex:1;border:0;background:none;padding:0 12px;min-height:48px;outline-offset:-2px}
+form button{min-height:48px;border:0}
+#mic{padding:0;width:48px;flex:none}#mic svg{display:block;margin:auto}#mic.on{background:var(--rani);color:var(--on-rani)}
+#say{min-height:1.6em;margin:16px 0}
+.list{list-style:none;padding:0;margin:12px 0 32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.list li{display:flex;gap:4px;align-items:start}
+.card{flex:1;display:flex;gap:12px;text-align:start;border:0;padding:0;line-height:1.35}
+.card img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--line);flex:none}
+.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}.card small,.soft{color:var(--soft);font-size:15px}
+.x{border:0;padding:0;width:44px;flex:none;color:var(--soft);font-size:22px}
+#song{padding-block:18px 40px}
+@media(min-width:900px){#song{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:start}.stage{position:sticky;top:16px}}
+@media(max-width:899px){.vid{position:sticky;top:0}.stage{display:contents}#song{display:flex;flex-direction:column;gap:12px}.vid{z-index:2;margin-inline:-16px}}
+.vid{background:#000;aspect-ratio:16/9;min-height:200px}.vid>*{width:100%;height:100%;display:block;border:0}
+#title{font-size:22px;margin-block:12px 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:10px}
+[aria-pressed=true]{background:var(--now);border-color:var(--rani);font-weight:600}
+details{border-top:1px solid var(--line);margin-top:8px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft)}
+#pick{width:100%}
+.part{border-bottom:1px solid var(--line);padding-block:14px}
+.head{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;padding:0;text-align:start}
+.head i{width:48px;height:48px;border-radius:50%;background:var(--rani);color:var(--on-rani);display:grid;place-items:center}
+.head b{font:800 19px/1.2 "Baloo 2","Noto Sans Devanagari",sans-serif}
+.lane{display:flex;gap:12px;align-items:center;padding-left:60px}.pos{flex:none;font-variant-numeric:tabular-nums}
+.seek{-webkit-appearance:none;appearance:none;flex:1;height:44px;margin:0;background:none;cursor:pointer;--c:var(--rani)}.music .seek{--c:var(--soft)}
+.seek::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--c) var(--p,0%),var(--line) var(--p,0%))}
+.seek::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--c) var(--p,0%),var(--line) var(--p,0%))}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6px;border-radius:50%;background:var(--c)}
+.seek::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--c)}
+.music i{background:var(--soft)}.music i{color:var(--bg)}
+.on .head b{color:var(--rani)}
+.ln{display:block;width:100%;text-align:start;border:0;border-radius:10px;padding:6px 12px;font-size:20px;line-height:1.45;min-height:44px}
+.lines{padding:8px 0 0 48px}.ln.now{background:var(--now);font-weight:600;font-size:24px}
+.plain{white-space:pre-wrap;font-size:20px;line-height:1.7}
+.rew{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 0 60px}.rew button{padding:2px 12px;font-size:15px}
+.strip h2{display:none}.strip .list{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin:0 0 8px;padding-bottom:6px}.strip li{flex:0 0 250px;scroll-snap-align:start}.strip .card img{width:88px}.strip .card{font-size:15px}
+#song{scroll-margin-top:8px}#kf{border:1px solid var(--line)}
+#song.prac{display:block;padding-block:8px 0}.prac #parts,.prac .stage>div:not(.vid){display:none}.prac .stage{position:static;max-width:560px}.prac .vid{position:static;margin:0}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);max-width:min(440px,calc(100% - 32px));padding:22px}dialog::backdrop{background:#1f0716aa}
+.graph{display:block;width:100%;height:clamp(200px,34vh,320px);margin-top:14px;border:1px solid var(--line);border-radius:12px}
+.meter{height:10px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--rani)}
+.big{font:800 34px/1.2 "Baloo 2","Noto Sans Devanagari",sans-serif;margin-top:14px}.hint{font-size:19px;min-height:1.6em}
+.rec{color:var(--rani);font-weight:600}.rec::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rani);margin-inline-end:8px}
+.go{min-height:56px;min-width:150px;font-size:20px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.sur{min-width:40px;text-align:center;padding:4px 8px;border-radius:10px;border:1px solid var(--line);font-size:18px}.sur.ok{background:var(--rani);color:var(--on-rani)}.sur.at{background:var(--now);border-color:var(--rani)}
+.words{font-size:26px;line-height:1.4;font-weight:600;margin:14px 0 0}button:disabled{opacity:.45;cursor:default}#riyaz{padding-block:14px 32px}#riyaz .soft{max-width:60ch}
+#modes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#modes button{min-height:56px;border:2px solid var(--on-sun);font-weight:600;font-size:19px;padding-inline:20px}#songbtn{background:var(--on-sun);color:var(--sun)}.sing{background:var(--rani);color:var(--on-rani);border-color:transparent;font-weight:600}
+footer{border-top:1px solid var(--line);padding-block:18px;color:var(--soft);font-size:15px}footer a{color:inherit}
+@media(max-width:480px){.lines{padding-left:0}form .main{padding-inline:12px}}
+</style></head>
+<body class="start">
+<header><div class="w">
+<button id="home" aria-label="रियाज़, शुरू का पेज"><img src="icon.svg" alt="">रियाज़</button>
+<h1 class="tag">आज कौन सा गाना सीखना है?</h1>
+<form id="f"><input id="q" type="search" placeholder="गाने का नाम या YouTube link" aria-label="गाना खोजो" autocomplete="off" enterkeyhint="search">
+<button type="button" id="mic" aria-label="बोलकर खोजो" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="main">खोजो</button></form>
+<div id="modes"><button id="songbtn">गाने के साथ रियाज़</button><button id="surbtn">सा रे ग म का रियाज़</button></div>
+</div></header>
+<main class="w">
+<p id="say" role="status"></p>
+<form id="kf" hidden><input id="key" type="password" aria-label="YouTube API key" placeholder="YouTube API key यहाँ डालो" autocomplete="off"><button class="main">चालू करो</button></form>
+<section id="found" hidden><h2>YouTube पर मिले गाने</h2><ul class="list" id="results"></ul></section>
+<section id="saved" hidden><h2>आपके गाने</h2><ul class="list" id="mine"></ul></section>
+<section id="ready" hidden><h2>तुरंत शुरू करो</h2><ul class="list" id="starters"></ul></section>
+<section id="song" hidden>
+<div class="stage"><div class="vid" id="vid"></div>
+<div><h2 id="title"></h2>
+<div class="row"><button id="whole" class="main" hidden>इस गाने का रियाज़ करो</button><button id="loop" aria-pressed="false">हिस्सा दोहराओ</button><button id="slow" aria-pressed="false">धीमा चलाओ</button><button id="share">शेयर / डाउनलोड</button></div>
+<details id="fix"><summary>बोल सही नहीं हैं या आगे-पीछे चल रहे हैं?</summary>
+<div class="row"><button id="tap" class="main">पहली लाइन अभी शुरू हुई</button></div>
+<div class="row"><button id="early">बोल जल्दी लाओ</button><button id="late">बोल देर से लाओ</button><span id="shift" class="soft"></span></div>
+<label class="soft" for="pick">दूसरे बोल चुनो</label><select id="pick"></select>
+<form id="lf"><input id="lq" aria-label="बोल के लिए गाने का नाम" placeholder="गाने का सही नाम लिखो"><button class="main">बोल ढूँढो</button></form>
+</details></div></div>
+<div id="parts" aria-live="off"></div>
+</section>
+<section id="riyaz" hidden></section>
+</main>
+<footer><div class="w">गाने YouTube पर चलते हैं. ऐप इस्तेमाल करने पर <a href="https://www.youtube.com/t/terms">YouTube की शर्तें</a> और <a href="https://policies.google.com/privacy">Google की privacy policy</a> लागू होती हैं. यह ऐप YouTube API Services इस्तेमाल करता है और आपकी गानों की सूची इस browser से जोड़कर रखता है. बोल LRCLIB से.</div></footer>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">यह गाना सिर्फ़ सुन सकते हो</h2><p>कॉपीराइट की वजह से गाना डाउनलोड या एक्सपोर्ट नहीं हो सकता. YouTube का link किसी को भी भेज सकते हो.</p><p id="link" class="soft" style="overflow-wrap:anywhere"></p><div class="row"><button class="main" id="send">link भेजो</button><button id="close">बंद करो</button></div></dialog>
+<script src="training.js"></script>
+<script src="app.js"></script>
+</body></html>

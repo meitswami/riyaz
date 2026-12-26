@@ -1,0 +1,26 @@
+# रियाज़
+
+YouTube पर गाना खोजो, सुनो, और बोल के साथ एक-एक हिस्से का रियाज़ करो.
+
+## चलाना
+Node 22.13+ चाहिए. कोई npm install नहीं.
+
+    cp .env.example .env      # YOUTUBE_API_KEY भरो
+    npm start                 # http://localhost:3000
+
+Key के बिना भी चलता है: सर्च में YouTube link पेस्ट करो. index.html को सीधे डबल-क्लिक करके मत खोलो, YouTube player को असली address चाहिए (error 153).
+
+## बिना सर्वर के
+`docs/` फ़ोल्डर अकेला भी चलता है, किसी भी मुफ़्त static hosting (GitHub Pages, Netlify) पर. तब key ऐप के अंदर डलती है और गानों की सूची उसी browser में रहती है. Google Console में key को अपनी site के address (HTTP referrer) और YouTube Data API v3 तक सीमित करो.
+
+## VPS पर
+    pm2 start server.js --name riyaz --node-args="--env-file-if-exists=.env"
+
+Nginx से HTTPS domain को port 3000 पर proxy करो, `X-Forwarded-Proto` और `X-Forwarded-For` के साथ. फ़ोन पर माइक सिर्फ़ HTTPS पर चलता है.
+
+## क्या सेव होता है (data/riyaz.db)
+वीडियो ID, गाने का नाम, चुने हुए बोल की ID, टाइमिंग का फ़र्क. गाने का ऑडियो या वीडियो कभी नहीं. YouTube से आया नाम 30 दिन से पहले दोबारा लिया जाता है (YouTube API policy). हर browser की अपनी अलग सूची है, login अभी नहीं है.
+
+## सीमाएँ
+- YouTube search: 100 नई खोज प्रति दिन, पूरे ऐप के लिए (default quota). एक ही खोज 7 दिन cache से आती है.
+- बोल LRCLIB (मुफ़्त, community) से आते हैं. Commercial करने से पहले बोल का लाइसेंस देखना होगा.
