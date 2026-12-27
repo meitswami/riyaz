@@ -130,7 +130,7 @@ async function api(req, url, owner) {
   throw new Fail(404, 'notfound');
 }
 
-const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/training.js': ['training.js', 'text/javascript'], '/icon.svg': ['icon.svg', 'image/svg+xml'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'] };
+const FILES = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/flow.js': ['flow.js', 'text/javascript'], '/training.js': ['training.js', 'text/javascript'], '/icon.svg': ['icon.svg', 'image/svg+xml'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'] };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

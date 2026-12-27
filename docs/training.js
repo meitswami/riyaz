@@ -57,7 +57,7 @@ const Training = (() => {
     return new Promise(done => { r.onstop = async () => { try { take = await ctx.decodeAudioData(await new Blob(chunks, { type: r.mimeType }).arrayBuffer()); } catch { take = null; } done(); }; r.stop(); });
   }
   function hush() { try { playing?.stop(); } catch { } playing = null; }
-  function release() { run++; hush(); hook.song?.pause(); if (rec) { try { rec.stop(); } catch { } rec = null; } stream?.getTracks().forEach(t => t.stop()); stream = null; past = []; }
+  function release() { run++; hush(); if (rec) { try { rec.stop(); } catch { } rec = null; } stream?.getTracks().forEach(t => t.stop()); stream = null; past = []; }
 
   /* ---- ग्राफ़ ---- */
   function draw() {
@@ -116,8 +116,7 @@ const Training = (() => {
   function setSa(v) { sa = Math.max(38, Math.min(64, v)); try { localStorage.setItem('riyaz.sa', sa); } catch { } layout(); }
 
   /* ---- 2. गाने की लाइन ---- */
-  let lines = [], at = 0, mode = 'first';
-  const MODES = { first: 'पहले सुनो, फिर गाओ', with: 'गाने के साथ गाओ (earphone लगाओ)', solo: 'सिर्फ़ मैं गाऊँ' };
+  let lines = [], at = 0;
   const key = () => lines[at].t + lines[at].at, dur = () => Math.max(1.2, Math.min(15, lines[at].end - lines[at].at));
   function lineView() {
     const l = lines[at]; ui.words.textContent = l.t; ui.count.textContent = `लाइन ${at + 1} / ${lines.length}, करीब ${dur().toFixed(1)} सेकंड`; ui.prev.disabled = !at; ui.next.disabled = at === lines.length - 1;
@@ -132,30 +131,23 @@ const Training = (() => {
       const extra = v.filter(([u]) => !rv.some(([t]) => Math.abs(u - t) < .2)).length / v.length, pc = Math.round(100 * hit * (1 - extra));
       return { pc, why: pc >= 90 ? 'सुर और समय दोनों नमूने से मिले.' : extra > .15 ? 'समय अलग रहा: नमूने जितनी देर ही खींचो.' : 'जहाँ आपकी लाइन मोटी लाइन से हटी, वहाँ सुर सुधारो.' };
     }
-    const a = v[0][0], z = v.at(-1)[0], late = Math.max(0, Math.abs(a) - .25), short = Math.max(0, .65 * len - (z - a)), long = Math.max(0, z - len - .3), pc = Math.round(100 * Math.max(0, 1 - (late + short + long) / (.6 * len)));
-    return { pc, time: true, why: pc >= 90 ? 'समय सही रहा.' : late >= short && late >= long ? (a > 0 ? 'थोड़ा जल्दी शुरू करो.' : 'गिनती पूरी होने पर शुरू करो.') : short >= long ? 'लाइन को थोड़ा और खींचो.' : 'लाइन थोड़ी जल्दी ख़त्म करो.' };
+    return { pc: null };
   }
   function sung(tr) { const out = []; let c = null, n = 0; for (const [, m] of tr) { const r = m ? Math.round(m) : null; if (r === c) n++; else { c = r; n = 1; } if (c !== null && n === 5 && out.at(-1) !== c) out.push(c); } return out; }
   async function sing() {
     audio(); const me = ++run; if (!(me % 2)) return sing();
     hush(); ui.after.hidden = true; ui.notes.textContent = ''; try { await mic(); } catch (e) { run++; return fail(e); } if (me !== run) return;
-    ui.go.textContent = 'रोको'; trail = []; draw(); const len = dur(), l = lines[at], how = hook.song ? mode : 'solo';
-    if (how === 'first') {
-      tell('सुनो', 'गाने की यह लाइन ध्यान से सुनो'); const ok = await hook.song.play(l.at, l.end, () => me === run); if (me !== run) return;
-      if (!ok) { run++; ui.go.textContent = ui.goText; return tell('गाना शुरू नहीं हुआ', 'ऊपर वीडियो पर एक बार प्ले दबाओ, फिर "गाओ" दबाओ.'); }
-    }
-    if (how === 'with') {
-      tell('तैयार…', 'लाइन आते ही गाओ'); const ok = await hook.song.cue(l.at, () => me === run); if (me !== run) return;
-      if (!ok) { run++; ui.go.textContent = ui.goText; return tell('गाना शुरू नहीं हुआ', 'ऊपर वीडियो पर एक बार प्ले दबाओ, फिर "गाओ" दबाओ.'); }
-    } else for (const n of ['3', '2', '1']) { tell(n, 'तैयार…'); tone(84, .08, now(), .12); await wait(650); if (me !== run) return; }
+    ui.go.textContent = 'रोको'; trail = []; draw(); const len = dur();
+    for (const n of ['3', '2', '1']) { tell(n, 'तैयार…'); tone(84, .08, now(), .12); await wait(650); if (me !== run) return; }
     startRec(); live(true); tell('गाओ', 'रिकॉर्ड हो रहा है'); past = []; const t0 = now() + .05;
     while (now() - t0 < len + .8) { await frame(); if (me !== run) return; const t = now() - t0, p = hear(); trail.push([t - .03, p]); if (p) { if (p > view.hi - 1) view.hi = p + 2; if (p < view.lo + 1) view.lo = p - 2; ui.small.textContent = `${sur(p, sa)}  ${west(p)}`; } draw(); }
-    hook.song?.pause(); live(false); await stopRec(); if (me !== run) return; run++; const s = score(trail, len); ui.go.textContent = 'फिर से गाओ';
+    live(false); await stopRec(); if (me !== run) return; run++; const s = score(trail, len); ui.go.textContent = 'फिर से गाओ';
     if (!s) return tell('आवाज़ नहीं आई', 'थोड़ा ज़ोर से या माइक के पास गाओ.');
-    tell(s.pc >= 90 ? `${s.time ? 'समय परफेक्ट' : 'परफेक्ट मैच'}! ${s.pc}%` : `${s.time ? 'समय ' : ''}${s.pc}% मिला`, s.why); const n = sung(trail); ui.notes.textContent = n.length ? 'आपने ये सुर लिए: ' + n.map(m => `${sur(m, sa)} (${west(m)})`).join('  ') : '';
-    ui.after.hidden = !take; ui.keep.hidden = false; speak(s.pc >= 90 ? 'परफेक्ट! बहुत बढ़िया' : 'अच्छा था, एक बार और दोहराइए');
+    if (s.pc === null) tell('रिकॉर्ड हो गया', 'सुर नहीं जाँचा, क्योंकि मिलाने के लिए धुन नहीं है. सुनकर देखो, और सही लगे तो नमूना बनाओ.');
+    else tell(s.pc >= 90 ? `नमूने से ${s.pc}% मिला, बहुत बढ़िया` : `नमूने से ${s.pc}% मिला`, s.why); const n = sung(trail); ui.notes.textContent = n.length ? 'आपने ये सुर लिए: ' + n.map(m => `${sur(m, sa)} (${west(m)})`).join('  ') : '';
+    ui.after.hidden = !take; ui.keep.hidden = false; if (s.pc !== null) speak(s.pc >= 90 ? 'बहुत बढ़िया' : s.pc >= 60 ? 'ठीक है, एक बार और दोहराइए' : 'सुर हट रहा है, नमूना सुनकर फिर गाइए');
   }
-  const step = d => { if (run % 2) run++; hook.song?.pause(); live(false); ui.go.textContent = ui.goText; at += d; lineView(); };
+  const step = d => { if (run % 2) run++; live(false); ui.go.textContent = ui.goText; at += d; lineView(); };
 
   /* ---- स्क्रीन ---- */
   function open(el, opt) {
@@ -174,11 +166,11 @@ const Training = (() => {
     const top = line ? [ui.words, mk('div', { className: 'row' }, ui.prev, ui.next, ui.count)]
       : [mk('div', { className: 'row' }, ui.sa, btn('−', () => { stop(); setSa(sa - 1); tone2(); }), btn('+', () => { stop(); setSa(sa + 1); tone2(); }), btn('मेरी आवाज़ से सा ढूँढो', findSa)), mk('div', { className: 'row' }, pick('अभ्यास', SETS, set, v => { stop(); set = v; layout(); }), pick('कितना सही', EASE, ease, v => { stop(); ease = +v; layout(); }), voice), ui.chips];
     const tone2 = () => { audio(); tone(sa, .8); };
-    root.replaceChildren(mk('div', { className: 'row' }, btn('वापस', () => { close(); opt.back(); }), mk('h2', { textContent: line ? `${opt.name} का रियाज़` : 'सुर का रियाज़' })), ...top, ui.graph, ui.probe, mk('div', { className: 'meter', hidden: line }, ui.meter), ui.big, ui.small, ui.dot, mk('div', { className: 'row' }, ui.go, ...(line && hook.song ? [pick('रियाज़ का तरीका', MODES, mode, v => { stop(); mode = v; })] : []), ...(line ? [voice] : [])), ui.after, ui.notes,
-      mk('p', { className: 'soft', textContent: line ? 'पहली बार में सिर्फ़ समय जाँचा जाता है. सुर भी मिलाने हों तो सही गाई हुई रिकॉर्डिंग को नमूना बनाओ, आप या कोई सिखाने वाला. आवाज़ कहीं भेजी नहीं जाती.' : 'रिकॉर्डिंग अपने आप होती है और इसी पेज में रहती है, कहीं भेजी नहीं जाती.' }));
+    root.replaceChildren(mk('div', { className: 'row' }, btn('वापस', () => { close(); opt.back(); }), mk('h2', { textContent: line ? `${opt.name} का रियाज़` : 'सुर का रियाज़' })), ...top, ui.graph, ui.probe, mk('div', { className: 'meter', hidden: line }, ui.meter), ui.big, ui.small, ui.dot, mk('div', { className: 'row' }, ui.go, ...(line ? [voice] : [])), ui.after, ui.notes,
+      mk('p', { className: 'soft', textContent: line ? 'स्कोर तभी मिलता है जब मिलाने के लिए नमूना हो. सही गाई हुई रिकॉर्डिंग को नमूना बनाओ, आप या कोई सिखाने वाला. आवाज़ कहीं भेजी नहीं जाती.' : 'रिकॉर्डिंग अपने आप होती है और इसी पेज में रहती है, कहीं भेजी नहीं जाती.' }));
     if (line) { lines = opt.lines; at = opt.start || 0; lineView(); } else { layout(); tell('सा रे ग म से शुरू करो', 'पहले सुर बजेगा, फिर आप गाओगे.'); }
     if (!drawing) { drawing = 1; addEventListener('resize', draw); document.addEventListener('visibilitychange', () => { if (document.hidden && run % 2) ui.go.click(); }); }
   }
   function close() { release(); if (run % 2) run++; hook.hush?.(); root?.replaceChildren(); }
-  return { open, close, pitch };
+  return { open, close, pitch, kit: { mk, midi, pitch, audio: () => { audio(); return ctx; }, tone: (m, len) => { audio(); tone(m, len); } } };
 })();

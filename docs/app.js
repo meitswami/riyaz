@@ -91,7 +91,7 @@ let want = false, want2 = false, asked = false, song = null, options = [], parts
 const videoId = s => /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(s)?.[1];
 function show(view) {
   document.body.className = view === 'start' ? 'start' : '';
-  $('found').hidden = view === 'start' || view === 'riyaz' || !$('results').children.length; $('found').className = view === 'song' ? 'strip' : ''; const prac = view === 'riyaz' && !!song && !want2; $('song').hidden = view !== 'song' && !prac; $('song').className = prac ? 'prac' : ''; $('riyaz').hidden = view !== 'riyaz'; $('modes').hidden = view !== 'start'; if (view !== 'riyaz') Training.close(); $('ready').hidden = view !== 'start'; $('saved').hidden = view !== 'start' || !$('mine').children.length;
+  $('found').hidden = view === 'start' || view === 'riyaz' || !$('results').children.length; $('found').className = view === 'song' ? 'strip' : ''; const prac = view === 'riyaz' && !!song && !want2; $('song').hidden = view !== 'song' && !prac; $('song').className = prac ? 'prac' : ''; $('riyaz').hidden = view !== 'riyaz'; $('modes').hidden = view !== 'start'; if (view !== 'riyaz') { Training.close(); Flow.close(); } $('ready').hidden = view !== 'start'; $('saved').hidden = view !== 'start' || !$('mine').children.length;
   if (view !== 'song') player?.pauseVideo?.();
   if (view !== 'song' && !prac) { song = null; job++; }
   if (view !== 'song') scrollTo(0, 0);
@@ -279,22 +279,25 @@ const hook = {
   hush: () => window.speechSynthesis?.cancel()
 };
 /* रियाज़ में गाना YouTube player से ही बजता है, जो सामने दिखता रहता है */
+let rawT = -1, rawAt = 0;
 hook.song = {
+  id: () => song.video, shift: () => song.shift,
   pause: () => { asked = false; player?.pauseVideo?.(); },
-  async cue(at, alive) {
-    if (!player?.seekTo) return false; asked = true; player.setPlaybackRate(slow ? .75 : 1); player.seekTo(Math.max(0, at + song.shift - 2.5), true); player.playVideo();
-    for (let i = 0; i < 400 && alive(); i++) { await new Promise(r => setTimeout(r, 25)); const t = clock(); if (running() && t >= at && t < at + 3) return true; }
-    if (alive()) hook.song.pause(); return false;
+  seek: t => player?.seekTo?.(Math.max(0, t), true),
+  now() {                                   // player का समय झटकों में आता है, बीच का समय खुद भरो
+    const r = player?.getCurrentTime?.() || 0, n = performance.now(); if (r !== rawT) { rawT = r; rawAt = n; }
+    return rawT + (running() ? Math.min(.6, (n - rawAt) / 1000 * (slow ? .75 : 1)) : 0);
   },
-  async play(at, end, alive) {
-    if (!player?.seekTo) return false; asked = true; player.setPlaybackRate(slow ? .75 : 1); player.seekTo(Math.max(0, at + song.shift - .3), true); player.playVideo(); let ran = false; const till = Date.now() + ((end - at) / (slow ? .75 : 1) + 10) * 1000;
-    while (alive() && Date.now() < till) { await new Promise(r => setTimeout(r, 25)); if (!running()) continue; const t = clock(); if (t >= at - 1 && t < end + 1) ran = true; if (ran && t >= end) break; }
-    if (alive()) hook.song.pause(); return ran;
+  async start(t, alive) {
+    if (!player?.seekTo) return false; asked = true; player.setPlaybackRate(slow ? .75 : 1); player.seekTo(t, true); player.playVideo(); let from = null;
+    for (let i = 0; i < 1000 && alive(); i++) { await new Promise(r => setTimeout(r, 30)); const c = player.getCurrentTime(); if (!running() || c < t - 1.5 || c > t + 8) continue; from ??= c; if (c > from) return true; }
+    if (alive()) hook.song.pause(); return false;
   }
 };
-function practise(p) { show('riyaz'); Training.open($('riyaz'), { lines: p.lines, name: p.name, hook, back: () => { show('song'); p.el.scrollIntoView(); } }); }
-/* पूरा गाना, लाइन दर लाइन; जो हिस्सा चल रहा था वहीं से */
-function whole() { const all = parts.flatMap(p => p.lines), first = active?.lines[0]; show('riyaz'); Training.open($('riyaz'), { lines: all, name: 'गाने', start: Math.max(0, all.indexOf(first)), hook, back: () => { show('song'); } }); }
+hook.view = () => $('vid').scrollIntoView({ block: 'start' });   // वीडियो, बोल और ग्राफ़ एक साथ दिखें
+const voiced = () => parts.filter(p => p.lines.length);
+function sing(p) { const all = voiced(); show('riyaz'); Flow.open($('riyaz'), { parts: all, pick: p ? all.indexOf(p) : -1, hook, back: () => { show('song'); p?.el.scrollIntoView(); } }); }
+const practise = p => sing(p), whole = () => sing(null);
 $('whole').onclick = whole;
 $('songbtn').onclick = () => { want = true; say('कौन सा गाना? नाम लिखो या बोलो, फिर गाना चुनो.'); $('q').focus(); };
 $('surbtn').onclick = () => { want = false; say(''); want2 = true; show('riyaz'); want2 = false; Training.open($('riyaz'), { hook: { ...hook, song: null }, back: () => show('start') }); };

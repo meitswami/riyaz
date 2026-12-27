@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--sun:light-dark(#ffb300,#4a0f33);--on-sun:light-dark(#3b0a2a,#ffe2a0);--bg:light-dark(#fff,#1f0716);--ink:light-dark(#2b0a20,#fbeaf1);--soft:light-dark(#6f4a62,#c9a5b8);--line:light-dark(#ecdde5,#47213a);--rani:light-dark(#b3123f,#ff6b93);--on-rani:light-dark(#fff,#2b0a20);--now:light-dark(#ffeab8,#5a1a40)}
+:root{color-scheme:light dark;--sun:light-dark(#ffb300,#4a0f33);--on-sun:light-dark(#3b0a2a,#ffe2a0);--bg:light-dark(#fff,#1f0716);--ink:light-dark(#2b0a20,#fbeaf1);--soft:light-dark(#6f4a62,#c9a5b8);--line:light-dark(#ecdde5,#47213a);--rani:light-dark(#b3123f,#ff6b93);--on-rani:light-dark(#fff,#2b0a20);--now:light-dark(#ffeab8,#5a1a40);--tune:light-dark(#ffb300,#a8720a)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2","Noto Sans Devanagari",sans-serif;font-weight:800;line-height:1.15;margin:0}
@@ -68,7 +68,9 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);max-wid
 .big{font:800 34px/1.2 "Baloo 2","Noto Sans Devanagari",sans-serif;margin-top:14px}.hint{font-size:19px;min-height:1.6em}
 .rec{color:var(--rani);font-weight:600}.rec::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rani);margin-inline-end:8px}
 .go{min-height:56px;min-width:150px;font-size:20px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.sur{min-width:40px;text-align:center;padding:4px 8px;border-radius:10px;border:1px solid var(--line);font-size:18px}.sur.ok{background:var(--rani);color:var(--on-rani)}.sur.at{background:var(--now);border-color:var(--rani)}
-.words{font-size:26px;line-height:1.4;font-weight:600;margin:14px 0 0}button:disabled{opacity:.45;cursor:default}#riyaz{padding-block:14px 32px}#riyaz .soft{max-width:60ch}
+.nextline{margin:2px 0 0;min-height:1.5em}.graph.flow{height:clamp(200px,32vh,300px)}.thin{height:6px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:15px}.key span::before{content:"";display:inline-block;width:22px;height:4px;border-radius:3px;margin-inline-end:6px;vertical-align:middle;background:var(--rani)}.key .k1::before{height:12px;background:var(--tune)}.key .k3::before{background:var(--soft)}
+.results{display:grid;gap:8px;margin-top:12px}.res{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 10px;text-align:start;padding:10px 12px}.res b{font-size:19px}.res i{grid-column:1/3;height:6px;border-radius:3px;background:var(--soft)}.res i.mid{background:var(--sun)}.res i.hi{background:var(--rani)}
+.words{min-height:1.4em;font-size:26px;line-height:1.4;font-weight:600;margin:14px 0 0}button:disabled{opacity:.45;cursor:default}#riyaz{padding-block:14px 32px}#riyaz .soft{max-width:60ch}
 #modes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#modes button{min-height:56px;border:2px solid var(--on-sun);font-weight:600;font-size:19px;padding-inline:20px}#songbtn{background:var(--on-sun);color:var(--sun)}.sing{background:var(--rani);color:var(--on-rani);border-color:transparent;font-weight:600}
 footer{border-top:1px solid var(--line);padding-block:18px;color:var(--soft);font-size:15px}footer a{color:inherit}
 @media(max-width:480px){.lines{padding-left:0}form .main{padding-inline:12px}}
@@ -105,5 +107,6 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--soft);fon
 <footer><div class="w">गाने YouTube पर चलते हैं. ऐप इस्तेमाल करने पर <a href="https://www.youtube.com/t/terms">YouTube की शर्तें</a> और <a href="https://policies.google.com/privacy">Google की privacy policy</a> लागू होती हैं. यह ऐप YouTube API Services इस्तेमाल करता है और आपकी गानों की सूची इस browser से जोड़कर रखता है. बोल LRCLIB से.</div></footer>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">यह गाना सिर्फ़ सुन सकते हो</h2><p>कॉपीराइट की वजह से गाना डाउनलोड या एक्सपोर्ट नहीं हो सकता. YouTube का link किसी को भी भेज सकते हो.</p><p id="link" class="soft" style="overflow-wrap:anywhere"></p><div class="row"><button class="main" id="send">link भेजो</button><button id="close">बंद करो</button></div></dialog>
 <script src="training.js"></script>
+<script src="flow.js"></script>
 <script src="app.js"></script>
 </body></html>
